@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <!-- seconds 초 뒤에 자동으로 /play 로 이동해서 판정한다 -->
+    <meta http-equiv="refresh" content="{{ seconds }};url=/play">
+    <title>{{ title }}</title>
+    <style>
+        body { text-align: center; }
+        .shout { font-size: 3rem; color: #c53030; }
+    </style>
+</head>
+<body>
+    <h1 class="shout">{{ title }}</h1>
+    <p>{{ seconds }}초 뒤에 판정합니다. 손 모양을 카메라에 보여 주세요!</p>
+    <img src="/video_feed" width="480" alt="ESP32 영상">
+</body>
+</html>

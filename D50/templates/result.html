@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ Title }}</title>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <p>판독: {{ data.result }}</p>
+  <p>설명: {{ data.detail }}</p>
+  {% if data.image %}
+  <table>
+    <tr><th>내가 올린 사진</th><th>판독한 사진 (손 뼈대)</th></tr>
+    <tr>
+      <td><img src="/uploads/{{ data.original }}" width="400" alt="내가 올린 사진"></td>
+      <td><img src="/uploads/{{ data.image }}" width="400" alt="판독한 사진"></td>
+    </tr>
+  </table>
+  {% endif %}
+  <p><a href="/">처음으로</a></p>
+
+</body>
+</html>

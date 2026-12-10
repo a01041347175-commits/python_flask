@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body { text-align: center; }
+        .hands { font-size: 2rem; }
+        .outcome { font-size: 3rem; }
+        .button { display: inline-block; margin: 1rem; padding: 0.8rem 2rem; font-size: 1.5rem;
+                  background-color: #2b6cb0; color: white; text-decoration: none; border-radius: 0.5rem; }
+    </style>
+</head>
+<body>
+    {% if outcome %}
+        <p class="hands">나: {{ me }} &nbsp; vs &nbsp; 컴퓨터: {{ com }}</p>
+        {% if outcome == "승" %}
+            <p class="outcome" style="color:#2f855a">이겼다! 🎉</p>
+        {% elif outcome == "패" %}
+            <p class="outcome" style="color:#c53030">졌다 😢</p>
+        {% else %}
+            <p class="outcome" style="color:#555">비겼다</p>
+        {% endif %}
+    {% else %}
+        <p class="outcome">손을 알아보지 못했어요</p>
+        <p>가위·바위·보 중 하나를 카메라에 또렷하게 보여 주세요. (점수에는 넣지 않았습니다)</p>
+    {% endif %}
+
+    <p>승 {{ score["승"] }} · 무 {{ score["무"] }} · 패 {{ score["패"] }}</p>
+    <a class="button" href="/ready">한 판 더!</a>
+    <p><a href="/">처음으로</a></p>
+</body>
+</html>

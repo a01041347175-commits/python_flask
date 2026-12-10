@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ Title }}</title>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>내가 만든 AI의 판독 결과를 웹에서 보여 주는 페이지입니다.</p>
+    <ul>
+        <li><a href="/about">이 페이지는 무엇인가</a></li>
+        {% if pic %}
+        <li><a href="/upload">사진올리기</a></li>
+        {% else %}
+        <li><a href="/video">실시간 판독 (ESP32)</a></li>
+        {% endif %}
+        <li><a href="/result">판독 결과 보기</a></li>
+        {% if not pic %}
+        <li><a href="/sample">샘플 사진 판독</a></li>
+        {% endif %}
+        <li><a href="/records">기록 보기</a></li>
+    </ul>
+</body>
+</html>

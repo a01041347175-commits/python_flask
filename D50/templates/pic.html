@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        .button { padding: 0.6rem 1.6rem; font-size: 1.2rem; background-color: #2b6cb0;
+                  color: white; border: none; border-radius: 0.5rem; cursor: pointer; }
+        .message { color: #c53030; }
+    </style>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>손 사진을 고르고 '사진올리기'를 누르면 가위·바위·보 중 무엇인지 판독합니다.</p>
+
+    <!-- 파일을 보내려면 enctype="multipart/form-data" 가 꼭 있어야 한다 -->
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <input type="file" name="photo" accept="image/*">
+        <button type="submit" class="button">사진올리기</button>
+    </form>
+
+    {% if message %}<p class="message">{{ message }}</p>{% endif %}
+
+    <p><a href="/">처음으로</a></p>
+</body>
+</html>
