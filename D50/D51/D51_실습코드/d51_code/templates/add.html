@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  {% if error %}
+  <p role="alert">{{ error }}</p>
+  {% endif %}
+  <form action="/add" method="post">
+    <p>
+      <label for="camera">카메라</label>
+      <input id="camera" name="camera" type="text" value="cam1" maxlength="20" required>
+    </p>
+    <p>
+      <label for="value">기록 값</label>
+      <input id="value" name="value" type="text" maxlength="20" required>
+    </p>
+    <button type="submit">추가하기</button>
+  </form>
+  <p><a href="/records">기록 보기</a></p>
+  <p><a href="/">처음으로</a></p>
+</body>
+</html>
