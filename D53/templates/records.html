@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <style>
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #555; padding: 0.4rem 0.7rem; }
+    tbody tr:nth-child(even) { background-color: #eef3f8; }
+  </style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <table>
+    <thead>
+      <tr><th>시각</th><th>카메라</th><th>기록 값</th></tr>
+    </thead>
+    <tbody id="record-rows">
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.time }}</td>
+        <td>{{ row.camera }}</td>
+        <td>{{ row.value }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button id="load-records" type="button">JSON으로 다시 받기</button>
+  <p id="load-status" role="status"></p>
+  <script>
+    async function loadRecords() {
+      const status = document.querySelector("#load-status")
+
+      try {
+        const response = await fetch("/api/records");
+        if (!response.ok) {
+          throw new Error("기록 조회 요청이 실패했습니다.");
+        }
+        const records = await response.json();
+        consts body = document.querySelector("#record-rows");
+        body.replaceChildren();
+
+        for (const record of records) {
+          const row = body.insertRow();
+          row.insertCell().textContent = record.time;
+          row.insertCell().textContent = record.camera;
+          row.insertCell().textContent = record.result;
+        }
+        status.textContent = "JSON에서 읽은 기록: " + records.lenth + "건";
+      } catch (error) {
+        status.textContent = "기록을 다시 읽을 수 없습니다.";
+      }
+    }
+
+    document.querySelector("#load-records").addEventListener("click", loadRecords);
+  </script>
+  <p><a href="/">처음으로</a></p>
+</body>
+</html>

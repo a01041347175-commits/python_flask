@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카메라 모니터링</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --line: #38425a;
+      --text: #f5f7fb;
+      --muted: #c3ccdd;
+      --accent: #4f46e5;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Pretendard", "Segoe UI", "Malgun Gothic", sans-serif;
+      background: radial-gradient(circle at top, #1a2036 0%, var(--bg) 55%);
+    }
+
+    /* 왼쪽: 영상 / 오른쪽: 화면추가(위), 콘솔(아래) */
+    .layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; padding: 24px; align-items: start; }
+    aside { position: sticky; top: 24px; height: calc(100vh - 48px); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { order: -1; position: static; height: auto; }
+    }
+
+    header { margin-bottom: 20px; }
+    h1 { font-size: 32px; letter-spacing: -0.03em; }
+    header p { margin-top: 4px; color: var(--muted); font-size: 17px; }
+    h2 { font-size: 18px; margin-bottom: 12px; }
+    h3 { font-size: 20px; }
+
+    .panel, .camera {
+      padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid.single { grid-template-columns: minmax(0, 900px); }
+    @media (max-width: 1200px) { .grid { grid-template-columns: 1fr; } }
+    .camera.recording { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18); }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .badge { padding: 4px 10px; border-radius: 999px; background: #2e374b; color: var(--muted); font-size: 14px; font-weight: 700; }
+    .badge.rec { background: rgba(239, 68, 68, 0.15); color: #ff7b7b; animation: blink 1.2s infinite; }
+    @keyframes blink { 50% { opacity: 0.45; } }
+
+    .zoom { display: block; cursor: zoom-in; }
+    .single .zoom { cursor: zoom-out; }
+    .screen { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #000; border-radius: 12px; }
+    .single .screen { max-height: 70vh; }
+
+    .welcome {
+      padding: 80px 24px;
+      text-align: center;
+      border: 2px dashed var(--line);
+      border-radius: 18px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.8;
+    }
+    .welcome strong { display: block; color: var(--text); font-size: 24px; }
+
+    input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      margin-bottom: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0e121a;
+      color: var(--text);
+      font: inherit;
+      font-size: 17px;
+    }
+    input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
+    button {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.15); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.sub { background: #2e374b; }
+    button.stop { background: var(--danger); }
+
+    .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .message { display: block; min-height: 20px; margin-top: 8px; color: var(--muted); font-size: 15px; text-align: center; }
+
+    .hint { margin-bottom: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .console { display: flex; flex-direction: column; height: 45vh; min-height: 220px; }
+    #log { flex: 1; overflow-y: auto; list-style: none; padding: 12px; background: #05070b; border-radius: 10px; font: 15px/1.7 Consolas, "Malgun Gothic", monospace; color: #7ee787; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <main>
+      <header>
+        <h1>카메라 모니터링</h1>
+        <p>{% if view %}화면을 다시 클릭하면 전체 화면으로 돌아갑니다.{% elif count %}화면을 클릭하면 크게 볼 수 있습니다.{% else %}IP를 입력해 화면을 추가하세요.{% endif %}</p>
+      </header>
+
+      {% if not screens %}
+        <div class="welcome">
+          <strong>연결된 카메라가 없습니다</strong>
+          오른쪽 위에 IP 주소를 입력하고 [화면 추가]를 눌러 주세요.
+        </div>
+      {% endif %}
+
+      <div class="grid {% if view %}single{% endif %}">
+        {% for screen in screens %}
+          <section class="camera {% if screen.recording %}recording{% endif %}">
+            <div class="head">
+              <h3>화면 {{ screen.number }}</h3>
+              {% if screen.recording %}
+                <span class="badge rec">● REC</span>
+              {% else %}
+                <span class="badge">{{ screen.address }}</span>
+              {% endif %}
+            </div>
+
+            <a class="zoom" href="{{ url_for('home', view=None if view else screen.number) }}">
+              <img class="screen" src="/video/{{ screen.number }}" alt="화면 {{ screen.number }}">
+            </a>
+
+            <div class="controls">
+              <form action="{{ url_for('record', number=screen.number, view=view) }}" method="post">
+                {% if screen.recording %}
+                  <button class="stop">녹화 정지</button>
+                {% else %}
+                  <button>녹화</button>
+                {% endif %}
+              </form>
+              <form action="{{ url_for('rotate', number=screen.number, view=view) }}" method="post">
+                <button class="sub">회전 ↻</button>
+              </form>
+              <form action="{{ url_for('disconnect_camera', number=screen.number) }}" method="post">
+                <button class="sub">연결해제</button>
+              </form>
+            </div>
+            <small class="message">{{ screen.message }}</small>
+          </section>
+        {% endfor %}
+      </div>
+    </main>
+
+    <aside>
+      <form class="panel" action="/add" method="post">
+        <h2>카메라 추가 ({{ count }}/{{ max_screens }})</h2>
+        <input type="text" name="address" value="192.168.0.158:8080" placeholder="예: 192.168.0.158:8080">
+        <p class="hint">ESP32-CAM: 192.168.1.21<br>안드로이드 폰: 192.168.0.158:8080</p>
+        <button {% if count >= max_screens %}disabled{% endif %}>화면 추가</button>
+      </form>
+
+      <div class="panel console">
+        <h2>인식 콘솔</h2>
+        <ul id="log">
+          {% for line in logs %}<li>{{ line }}</li>{% endfor %}
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // 1초마다 새 문구만 가져와 콘솔을 갱신 (영상은 새로고침하지 않음)
+    setInterval(async () => {
+      const lines = await (await fetch("/logs")).json();
+      document.getElementById("log").replaceChildren(...lines.map(line => {
+        const item = document.createElement("li");
+        item.textContent = line;
+        return item;
+      }));
+    }, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>조각 파일 영상 (HLS)</title>
+</head>
+<body>
+  <h1>조각 파일 영상 (HLS)</h1>
+  <video id="player" controls muted loop playsinline width="640"></video>
+  <p id="quality" role="status"></p>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <script>
+    const video = document.querySelector("#player");
+    const quality = document.querySelector("#quality");
+    const source = "/hls/master.m3u8";
+
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      // 사파리·아이폰은 HLS 를 직접 재생한다
+      video.src = source;
+      quality.textContent = "이 브라우저가 HLS 를 직접 재생합니다.";
+    } else if (window.Hls && Hls.isSupported()) {
+      // 크롬 등은 hls.js 가 조각을 받아 재생해 준다
+      const hls = new Hls();
+      hls.loadSource(source);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
+        const level = hls.levels[data.level];
+        quality.textContent = "현재 화질: " + level.height + "p";
+      });
+    } else {
+      quality.textContent = "이 브라우저는 HLS 재생을 지원하지 않거나 hls.js 를 받지 못했습니다.";
+    }
+  </script>
+</body>
+</html>
