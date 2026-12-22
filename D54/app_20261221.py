@@ -8,8 +8,11 @@ import cv2
 
 from D54.app import STREAM_URL
 from flask import Flask, Response, jsonify, render_template, request
+from ultralytics import YOLO
 
 app = Flask(__name__)
+model = YOLO("yolo26n.pt")
+model_lock = threading.Lock()
 
 STREAM_URL = "http://{address}/stream"
 RECORD_DIR = Path(__file__).parent / "recordings"
@@ -68,6 +71,10 @@ def read_camera(hub, url, name) -> None:
                 writer.release()
                 writer = None
 
+            with model_lock:
+                results = model(frame, verbose=False)
+            result = results[0]
+            preview = result.plot()
             encoded, buffer = cv2.imencode(".jpg", frame)
             if encoded:
                 with hub["conditon"]:

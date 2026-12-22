@@ -114,12 +114,14 @@
         recButton.textContent = "● 녹화";
         recButton.addEventListener("click", async function () {
           const turnOn = !recButton.classList.contains("on");
+          recButton.disabled = true;  // 답이 올 때까지 다시 누르지 못하게 한다
           const response = await fetch("/api/cameras/" + encodeURIComponent(name) + "/record", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ on: turnOn })
           });
           if (response.ok) await refreshRecords();
+          recButton.disabled = false;
         });
         card.append(image, caption, recButton);
         stage.append(card);
